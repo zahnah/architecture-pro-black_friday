@@ -33,3 +33,23 @@ curl --silent http://ifconfig.me
 ## Доступные эндпоинты
 
 Список доступных эндпоинтов, swagger http://<ip виртуальной машины>:8080/docs
+
+## Схемы задания 1
+
+### Шардирование
+
+![Шардирование MongoDB](schemas/diagrams/out/task1/01-sharding.svg)
+
+Исходник: [01-sharding.puml](schemas/diagrams/src/task1/01-sharding.puml)
+
+### Шардирование и репликация
+
+![Шардирование и репликация MongoDB](schemas/diagrams/out/task1/02-sharding-replication.svg)
+
+Исходник: [02-sharding-replication.puml](schemas/diagrams/src/task1/02-sharding-replication.puml)
+
+### Шардирование, репликация и кеширование
+
+![Шардирование, репликация и кеширование](schemas/diagrams/out/task1/03-sharding-replication-cache.svg)
+
+Исходник: [03-sharding-replication-cache.puml](schemas/diagrams/src/task1/03-sharding-replication-cache.puml)

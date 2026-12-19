@@ -1,0 +1,18 @@
+@startuml
+!define RELATIVE_INCLUDE
+title Задание 1. Шардирование MongoDB
+left to right direction
+!include C4_Container.puml
+LAYOUT_LANDSCAPE()
+
+Container(pymongo_api, "pymongo-api", "Python, PyMongo", "Клиентское API")
+Container(mongos_router, "mongos_router", "MongoDB mongos", "Маршрутизатор запросов")
+ContainerDb(configSrv, "configSrv", "MongoDB config server", "Метаданные кластера")
+ContainerDb(shard1, "shard1", "MongoDB shard", "Первый шард данных")
+ContainerDb(shard2, "shard2", "MongoDB shard", "Второй шард данных")
+
+Rel_R(pymongo_api, mongos_router, "Read / Write", "MongoDB wire protocol")
+Rel_R(mongos_router, configSrv, "Метаданные", "MongoDB wire protocol")
+Rel_D(mongos_router, shard1, "Read / Write", "MongoDB wire protocol")
+Rel_D(mongos_router, shard2, "Read / Write", "MongoDB wire protocol")
+@enduml
