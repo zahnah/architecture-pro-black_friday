@@ -1,0 +1,141 @@
+name: sharding-repl-cache
+
+services:
+  configSrv:
+    container_name: sharding-repl-cache-configSrv
+    image: dh-mirror.gitverse.ru/mongo:latest
+    command: [mongod, --configsvr, --replSet, config_server, --dbpath, /data/db, --port, "27019", --bind_ip_all]
+    volumes:
+      - config_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--port", "27019", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  shard1-1:
+    container_name: sharding-repl-cache-shard1-1
+    image: dh-mirror.gitverse.ru/mongo:latest
+    command: [mongod, --shardsvr, --replSet, rsShard1, --dbpath, /data/db, --port, "27018", --bind_ip_all]
+    volumes:
+      - shard1_1_data:/data/db
+    healthcheck: &shard-healthcheck
+      test: ["CMD", "mongosh", "--port", "27018", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  shard1-2:
+    container_name: sharding-repl-cache-shard1-2
+    image: dh-mirror.gitverse.ru/mongo:latest
+    command: [mongod, --shardsvr, --replSet, rsShard1, --dbpath, /data/db, --port, "27018", --bind_ip_all]
+    volumes:
+      - shard1_2_data:/data/db
+    healthcheck: *shard-healthcheck
+
+  shard1-3:
+    container_name: sharding-repl-cache-shard1-3
+    image: dh-mirror.gitverse.ru/mongo:latest
+    command: [mongod, --shardsvr, --replSet, rsShard1, --dbpath, /data/db, --port, "27018", --bind_ip_all]
+    volumes:
+      - shard1_3_data:/data/db
+    healthcheck: *shard-healthcheck
+
+  shard2-1:
+    container_name: sharding-repl-cache-shard2-1
+    image: dh-mirror.gitverse.ru/mongo:latest
+    command: [mongod, --shardsvr, --replSet, rsShard2, --dbpath, /data/db, --port, "27018", --bind_ip_all]
+    volumes:
+      - shard2_1_data:/data/db
+    healthcheck: *shard-healthcheck
+
+  shard2-2:
+    container_name: sharding-repl-cache-shard2-2
+    image: dh-mirror.gitverse.ru/mongo:latest
+    command: [mongod, --shardsvr, --replSet, rsShard2, --dbpath, /data/db, --port, "27018", --bind_ip_all]
+    volumes:
+      - shard2_2_data:/data/db
+    healthcheck: *shard-healthcheck
+
+  shard2-3:
+    container_name: sharding-repl-cache-shard2-3
+    image: dh-mirror.gitverse.ru/mongo:latest
+    command: [mongod, --shardsvr, --replSet, rsShard2, --dbpath, /data/db, --port, "27018", --bind_ip_all]
+    volumes:
+      - shard2_3_data:/data/db
+    healthcheck: *shard-healthcheck
+
+  mongos_router:
+    container_name: sharding-repl-cache-mongos_router
+    image: dh-mirror.gitverse.ru/mongo:latest
+    command: [mongos, --configdb, config_server/configSrv:27019, --port, "27017", --bind_ip_all]
+    depends_on:
+      configSrv:
+        condition: service_healthy
+      shard1-1:
+        condition: service_healthy
+      shard1-2:
+        condition: service_healthy
+      shard1-3:
+        condition: service_healthy
+      shard2-1:
+        condition: service_healthy
+      shard2-2:
+        condition: service_healthy
+      shard2-3:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "mongosh", "--port", "27017", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  redis:
+    container_name: sharding-repl-cache-redis
+    image: redis:7.2-alpine
+    command: [redis-server, --save, "", --appendonly, no]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+
+  pymongo_api:
+    container_name: sharding-repl-cache-pymongo_api
+    build:
+      context: api_app
+      dockerfile: Dockerfile
+    depends_on:
+      mongos_router:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "18082:8080"
+    environment:
+      MONGODB_URL: "mongodb://mongos_router:27017"
+      MONGODB_DATABASE_NAME: "somedb"
+      REDIS_URL: "redis://redis:6379"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8080/', timeout=2)"
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+volumes:
+  config_data:
+  shard1_1_data:
+  shard1_2_data:
+  shard1_3_data:
+  shard2_1_data:
+  shard2_2_data:
+  shard2_3_data:
