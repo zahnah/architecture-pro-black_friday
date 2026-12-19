@@ -53,3 +53,9 @@ curl --silent http://ifconfig.me
 ![Шардирование, репликация и кеширование](schemas/diagrams/out/task1/03-sharding-replication-cache.svg)
 
 Исходник: [03-sharding-replication-cache.puml](schemas/diagrams/src/task1/03-sharding-replication-cache.puml)
+
+### Service Discovery и API Gateway
+
+![Service Discovery и API Gateway](schemas/diagrams/out/task1/04-service-discovery-gateway.svg)
+
+Исходник: [04-service-discovery-gateway.puml](schemas/diagrams/src/task1/04-service-discovery-gateway.puml)

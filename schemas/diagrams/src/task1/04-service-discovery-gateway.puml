@@ -1,0 +1,51 @@
+@startuml
+!define RELATIVE_INCLUDE
+title Задание 5. Service Discovery и API Gateway
+left to right direction
+!include C4_Container.puml
+LAYOUT_LANDSCAPE()
+
+Person(client, "Client / User", "Пользователь API")
+Container(api_gateway, "api-gateway", "API Gateway", "Входная точка и балансировка запросов")
+Container(consul, "consul", "HashiCorp Consul", "Service Discovery")
+Container(mongos_router, "mongos_router", "MongoDB mongos", "Маршрутизатор запросов")
+ContainerDb(configSrv, "configSrv", "MongoDB config server", "Метаданные кластера")
+ContainerDb(redis, "redis", "Redis", "Общий кеш приложения")
+
+Boundary(api_instances, "Scalable pymongo-api instances", "Может быть больше экземпляров") {
+  Container(pymongo_api_1, "pymongo-api-1", "Python, PyMongo", "Клиентское API, экземпляр 1")
+  Container(pymongo_api_2, "pymongo-api-2", "Python, PyMongo", "Клиентское API, экземпляр 2")
+}
+
+Boundary(rsShard1, "rsShard1", "MongoDB replica set") {
+  ContainerDb(shard1_1, "shard1-1", "MongoDB", "Условный начальный primary")
+  ContainerDb(shard1_2, "shard1-2", "MongoDB", "Secondary")
+  ContainerDb(shard1_3, "shard1-3", "MongoDB", "Secondary")
+}
+
+Boundary(rsShard2, "rsShard2", "MongoDB replica set") {
+  ContainerDb(shard2_1, "shard2-1", "MongoDB", "Условный начальный primary")
+  ContainerDb(shard2_2, "shard2-2", "MongoDB", "Secondary")
+  ContainerDb(shard2_3, "shard2-3", "MongoDB", "Secondary")
+}
+
+Rel_R(client, api_gateway, "Запросы", "HTTP")
+Rel_R(api_gateway, pymongo_api_1, "Балансировка", "HTTP")
+Rel_R(api_gateway, pymongo_api_2, "Балансировка", "HTTP")
+Rel_U(api_gateway, consul, "Обнаружение API instances\nи актуализация маршрутов\nпри добавлении/удалении")
+Rel_R(pymongo_api_1, mongos_router, "Read / Write", "MongoDB wire protocol")
+Rel_R(pymongo_api_2, mongos_router, "Read / Write", "MongoDB wire protocol")
+Rel_U(pymongo_api_1, redis, "Read / Write cache", "RESP")
+Rel_U(pymongo_api_2, redis, "Read / Write cache", "RESP")
+Rel_R(mongos_router, configSrv, "Метаданные", "MongoDB wire protocol")
+Rel_R(mongos_router, shard1_1, "Read / Write", "MongoDB wire protocol")
+Rel_R(mongos_router, shard1_2, "Read\n(secondary read preference)", "MongoDB wire protocol")
+Rel_R(mongos_router, shard1_3, "Read\n(secondary read preference)", "MongoDB wire protocol")
+Rel_R(mongos_router, shard2_1, "Read / Write", "MongoDB wire protocol")
+Rel_R(mongos_router, shard2_2, "Read\n(secondary read preference)", "MongoDB wire protocol")
+Rel_R(mongos_router, shard2_3, "Read\n(secondary read preference)", "MongoDB wire protocol")
+Rel_D(shard1_1, shard1_2, "Репликация записей", "oplog")
+Rel_D(shard1_1, shard1_3, "Репликация записей", "oplog")
+Rel_D(shard2_1, shard2_2, "Репликация записей", "oplog")
+Rel_D(shard2_1, shard2_3, "Репликация записей", "oplog")
+@enduml
