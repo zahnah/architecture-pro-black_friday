@@ -71,3 +71,9 @@ curl --silent http://ifconfig.me
 Подготовлен архитектурный документ по коллекциям `products`, `orders` и `carts`: поля и типы, анализ кандидатов shard key, выбранные стратегии, targeted/scatter-gather операции, индексы, преимущества и риски, а также иллюстративные MongoDB-команды. Для `carts` дополнительно описан COW+CAS протокол слияния корзин.
 
 Документ: [task7-sharding.md](./task7-sharding.md).
+
+## Задание 8 — горячие шарды
+
+Подготовлен документ о различении data imbalance и request/load hotspot, метриках и устойчивом detection, decision tree для диагностики, ограничениях balancer/migrations и согласованном сценарии разбора Electronics с cache-aside. Команды MongoDB приведены только как иллюстрации.
+
+Документ: [task8-hot-shards.md](./task8-hot-shards.md).
