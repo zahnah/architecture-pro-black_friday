@@ -65,3 +65,9 @@ curl --silent http://ifconfig.me
 ![CDN](schemas/diagrams/out/task1/05-cdn.svg)
 
 Исходник: [05-cdn.puml](schemas/diagrams/src/task1/05-cdn.puml)
+
+## Задание 7 — схемы и шардирование коллекций
+
+Подготовлен архитектурный документ по коллекциям `products`, `orders` и `carts`: поля и типы, анализ кандидатов shard key, выбранные стратегии, targeted/scatter-gather операции, индексы, преимущества и риски, а также иллюстративные MongoDB-команды. Для `carts` дополнительно описан COW+CAS протокол слияния корзин.
+
+Документ: [task7-sharding.md](./task7-sharding.md).
