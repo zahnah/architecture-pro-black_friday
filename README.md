@@ -59,3 +59,9 @@ curl --silent http://ifconfig.me
 ![Service Discovery и API Gateway](schemas/diagrams/out/task1/04-service-discovery-gateway.svg)
 
 Исходник: [04-service-discovery-gateway.puml](schemas/diagrams/src/task1/04-service-discovery-gateway.puml)
+
+### CDN
+
+![CDN](schemas/diagrams/out/task1/05-cdn.svg)
+
+Исходник: [05-cdn.puml](schemas/diagrams/src/task1/05-cdn.puml)

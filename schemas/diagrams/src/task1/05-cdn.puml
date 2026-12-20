@@ -1,0 +1,70 @@
+@startuml
+!define RELATIVE_INCLUDE
+title Задание 6. CDN
+left to right direction
+!include C4_Container.puml
+LAYOUT_LANDSCAPE()
+
+Person(user_region_1, "user-region-1", "Пользователь региона 1")
+Person(user_region_2, "user-region-2", "Пользователь региона 2")
+Boundary(cdn, "CDN / Regional edge locations", "CDN") {
+  Container(cdn_gateway, "cdn-gateway", "CDN Gateway / Push Distribution", "Приём и распределение push-обновлений")
+  Container(cdn_region_1, "cdn-region-1", "CDN edge", "Региональная выдача статики 1")
+  Container(cdn_region_2, "cdn-region-2", "CDN edge", "Региональная выдача статики 2")
+}
+Container(api_gateway, "api-gateway", "API Gateway", "Входная точка и балансировка запросов")
+Container(consul, "consul", "HashiCorp Consul", "Service Discovery")
+Container(mongos_router, "mongos_router", "MongoDB mongos", "Маршрутизатор запросов")
+ContainerDb(configSrv, "configSrv", "MongoDB config server", "Метаданные кластера")
+ContainerDb(redis, "redis", "Redis", "Общий кеш приложения")
+
+Boundary(api_instances, "Scalable pymongo-api instances", "Может быть больше экземпляров") {
+  Container(pymongo_api_1, "pymongo-api-1", "Python, PyMongo", "Клиентское API, экземпляр 1")
+  Container(pymongo_api_2, "pymongo-api-2", "Python, PyMongo", "Клиентское API, экземпляр 2")
+}
+
+Boundary(rsShard1, "rsShard1", "MongoDB replica set") {
+  ContainerDb(shard1_1, "shard1-1", "MongoDB", "Условный начальный primary")
+  ContainerDb(shard1_2, "shard1-2", "MongoDB", "Secondary")
+  ContainerDb(shard1_3, "shard1-3", "MongoDB", "Secondary")
+}
+
+Boundary(rsShard2, "rsShard2", "MongoDB replica set") {
+  ContainerDb(shard2_1, "shard2-1", "MongoDB", "Условный начальный primary")
+  ContainerDb(shard2_2, "shard2-2", "MongoDB", "Secondary")
+  ContainerDb(shard2_3, "shard2-3", "MongoDB", "Secondary")
+}
+
+Rel_U(user_region_1, cdn_region_1, "Статический контент", "HTTPS")
+Rel_U(user_region_2, cdn_region_2, "Статический контент", "HTTPS")
+Rel_R(user_region_1, api_gateway, "Динамические API-запросы", "HTTPS")
+Rel_R(user_region_2, api_gateway, "Динамические API-запросы", "HTTPS")
+Rel_R(cdn_region_1, api_gateway, "Получение данных/контента\nприложения через API\nпри CDN cache miss", "HTTPS")
+Rel_R(cdn_region_2, api_gateway, "Получение данных/контента\nприложения через API\nпри CDN cache miss", "HTTPS")
+Rel_R(api_gateway, pymongo_api_1, "Балансировка", "HTTP")
+Rel_R(api_gateway, pymongo_api_2, "Балансировка", "HTTP")
+Rel_L(pymongo_api_1, cdn_gateway, "Push / принудительное обновление данных")
+Rel_L(pymongo_api_2, cdn_gateway, "Push / принудительное обновление данных")
+Rel_L(cdn_gateway, cdn_region_1, "Распределение push-обновлений по CDN")
+Rel_L(cdn_gateway, cdn_region_2, "Распределение push-обновлений по CDN")
+Rel_U(api_gateway, consul, "Обнаружение API instances\nи актуализация маршрутов\nпри добавлении/удалении")
+Rel_L(pymongo_api_1, consul, "Регистрация и передача статуса\nдоступности / health")
+Rel_L(pymongo_api_2, consul, "Регистрация и передача статуса\nдоступности / health")
+Rel_R(pymongo_api_1, mongos_router, "Read / Write", "MongoDB wire protocol")
+Rel_R(pymongo_api_2, mongos_router, "Read / Write", "MongoDB wire protocol")
+Rel_U(pymongo_api_1, redis, "Read / Write cache", "RESP")
+Rel_U(pymongo_api_2, redis, "Read / Write cache", "RESP")
+Rel_R(mongos_router, configSrv, "Метаданные", "MongoDB wire protocol")
+Rel_R(mongos_router, shard1_1, "Read / Write", "MongoDB wire protocol")
+Rel_R(mongos_router, shard1_2, "Read\n(secondary read preference)", "MongoDB wire protocol")
+Rel_R(mongos_router, shard1_3, "Read\n(secondary read preference)", "MongoDB wire protocol")
+Rel_R(mongos_router, shard2_1, "Read / Write", "MongoDB wire protocol")
+Rel_R(mongos_router, shard2_2, "Read\n(secondary read preference)", "MongoDB wire protocol")
+Rel_R(mongos_router, shard2_3, "Read\n(secondary read preference)", "MongoDB wire protocol")
+Rel_D(shard1_1, shard1_2, "Репликация записей", "oplog")
+Rel_D(shard1_1, shard1_3, "Репликация записей", "oplog")
+Rel_D(shard2_1, shard2_2, "Репликация записей", "oplog")
+Rel_D(shard2_1, shard2_3, "Репликация записей", "oplog")
+Lay_Distance(cdn_region_1, cdn_region_2, 2)
+Lay_Distance(cdn_region_1, api_gateway, 2)
+@enduml
