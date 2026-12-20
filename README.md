@@ -77,3 +77,9 @@ curl --silent http://ifconfig.me
 Подготовлен документ о различении data imbalance и request/load hotspot, метриках и устойчивом detection, decision tree для диагностики, ограничениях balancer/migrations и согласованном сценарии разбора Electronics с cache-aside. Команды MongoDB приведены только как иллюстрации.
 
 Документ: [task8-hot-shards.md](./task8-hot-shards.md).
+
+## Задание 9 — консистентность чтений
+
+Подготовлен документ с per-operation матрицей primary/secondaryPreferred для `products`, `orders` и `carts`, бизнес-допусками lag, eligibility/fallback policy, ограничениями `maxStalenessSeconds` и рисками консистентности. Примеры команд приведены только как иллюстрации.
+
+Документ: [task9-read-consistency.md](./task9-read-consistency.md).
