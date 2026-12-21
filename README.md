@@ -83,3 +83,9 @@ curl --silent http://ifconfig.me
 Подготовлен документ с per-operation матрицей primary/secondaryPreferred для `products`, `orders` и `carts`, бизнес-допусками lag, eligibility/fallback policy, ограничениями `maxStalenessSeconds` и рисками консистентности. Примеры команд приведены только как иллюстрации.
 
 Документ: [task9-read-consistency.md](./task9-read-consistency.md).
+
+## Задание 10 — данные для Cassandra
+
+Подготовлен документ с обоснованием выбора `user_sessions` и append-only `order_history`, query-first моделью, ключами и иллюстративным CQL, политиками consistency level и механизмами Hinted Handoff, Read Repair и Anti-Entropy Repair. Текущие orders/status, stock и carts не переносятся.
+
+Документ: [task10-cassandra.md](./task10-cassandra.md).
