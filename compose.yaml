@@ -18,6 +18,26 @@ services:
       MONGODB_URL: "mongodb://mongodb1"
       MONGODB_DATABASE_NAME: "somedb"
 
+  plantuml-server:
+    image: plantuml/plantuml-server:jetty-v1.2026.9
+    container_name: black-friday-plantuml-server
+    ports:
+      - "8094:8080"
+    volumes:
+      - ./schemas/diagrams:/workspace:ro
+    environment:
+      PLANTUML_CONFIG_FILE: /workspace/config/plantuml-preamble.puml
+      PLANTUML_PROPERTY_FILE: /workspace/config/plantuml-server.properties
+    restart: unless-stopped
+
+  plantuml:
+    build:
+      context: ./schemas/diagrams/tools
+    image: black-friday/plantuml
+    profiles: [tools]
+    volumes:
+      - ./schemas/diagrams:/work
+
 
 volumes:
   mongodb1_data_container:

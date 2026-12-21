@@ -1,0 +1,121 @@
+name: mongo-sharding
+
+services:
+  configSrv:
+    container_name: mongo-sharding-configSrv
+    image: dh-mirror.gitverse.ru/mongo:latest
+    command:
+      - mongod
+      - --configsvr
+      - --replSet
+      - config_server
+      - --dbpath
+      - /data/db
+      - --port
+      - "27019"
+      - --bind_ip_all
+    volumes:
+      - config_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--port", "27019", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  shard1:
+    container_name: mongo-sharding-shard1
+    image: dh-mirror.gitverse.ru/mongo:latest
+    command:
+      - mongod
+      - --shardsvr
+      - --replSet
+      - shard1
+      - --dbpath
+      - /data/db
+      - --port
+      - "27018"
+      - --bind_ip_all
+    volumes:
+      - shard1_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--port", "27018", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  shard2:
+    container_name: mongo-sharding-shard2
+    image: dh-mirror.gitverse.ru/mongo:latest
+    command:
+      - mongod
+      - --shardsvr
+      - --replSet
+      - shard2
+      - --dbpath
+      - /data/db
+      - --port
+      - "27018"
+      - --bind_ip_all
+    volumes:
+      - shard2_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--port", "27018", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  mongos_router:
+    container_name: mongo-sharding-mongos_router
+    image: dh-mirror.gitverse.ru/mongo:latest
+    command:
+      - mongos
+      - --configdb
+      - config_server/configSrv:27019
+      - --port
+      - "27017"
+      - --bind_ip_all
+    depends_on:
+      configSrv:
+        condition: service_healthy
+      shard1:
+        condition: service_healthy
+      shard2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "mongosh", "--port", "27017", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  pymongo_api:
+    container_name: mongo-sharding-pymongo_api
+    build:
+      context: api_app
+      dockerfile: Dockerfile
+    depends_on:
+      mongos_router:
+        condition: service_healthy
+    ports:
+      - "18080:8080"
+    environment:
+      MONGODB_URL: "mongodb://mongos_router:27017"
+      MONGODB_DATABASE_NAME: "somedb"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8080/', timeout=2)"
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+volumes:
+  config_data:
+  shard1_data:
+  shard2_data:
